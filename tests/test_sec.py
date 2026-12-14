@@ -1,3 +1,4 @@
+
 from datetime import datetime
 import pytest
 
@@ -30,12 +31,8 @@ def test_cvss_known_vector():
 
 
 def test_lookalike_domain():
-    assert phishing.is_lookalike(
-        "sembaruthl.example"
-    ) is True
+    assert phishing.is_lookalike("sembaruthl.example") is True
 
-
-# Add your own tests below.
 
 def test_parse_syslog_normal_date():
     assert sec_utils.parse_syslog_ts(
@@ -47,7 +44,8 @@ def test_parse_syslog_single_digit_day():
     assert sec_utils.parse_syslog_ts(
         "Nov  8 02:10:03", 2026
     ) == datetime(2026, 11, 8, 2, 10, 3)
-    
+
+
 def test_private_ip_10_range():
     assert sec_utils.is_private_ip("10.20.0.31") is True
 
@@ -67,6 +65,7 @@ def test_public_ip():
 def test_100_range_is_not_private():
     assert sec_utils.is_private_ip("100.64.0.1") is False
 
+
 def test_entropy_repeated_characters():
     assert sec_utils.shannon_entropy("aaaa") == 0.0
 
@@ -81,3 +80,19 @@ def test_entropy_four_unique_characters():
 
 def test_entropy_empty_string():
     assert sec_utils.shannon_entropy("") == 0.0
+
+
+def test_cvss_roundup():
+    assert sec_utils.roundup(4.02) == 4.1
+    assert sec_utils.roundup(4.0) == 4.0
+    assert sec_utils.roundup(7.51) == 7.6
+
+
+def test_cvss_roundup_float_precision():
+    assert sec_utils.roundup(4.000000001) == 4.0
+
+
+def test_cvss_severity_boundaries():
+    assert sec_utils.cvss_severity(8.9) == "High"
+    assert sec_utils.cvss_severity(9.0) == "Critical"
+    assert sec_utils.cvss_severity(10.0) == "Critical"
