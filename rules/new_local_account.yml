@@ -1,0 +1,23 @@
+title: Suspicious new local account creation
+id: d4f3c2d4-0004-4c1a-9e1b-5a1d2c3b4e04
+status: experimental
+description: Detects creation of a new local Linux user account.
+author: Sembaruthi SOC trainee
+date: 2026-11-20
+
+logsource:
+    product: linux
+    service: auditd
+
+detection:
+    selection:
+        event: new_user
+    condition: selection
+
+falsepositives:
+    - Authorized administrator creating a new employee account.
+
+level: high
+tags:
+    - attack.persistence
+    - attack.t1136.001

@@ -1,0 +1,33 @@
+title: Suspicious web attack pattern
+id: f6f3c2d4-0006-4c1a-9e1b-5a1d2c3b4e06
+status: experimental
+description: Detects suspicious URL paths associated with common web attacks.
+author: Sembaruthi SOC trainee
+date: 2026-11-20
+
+logsource:
+    product: webserver
+    service: access
+
+detection:
+    selection:
+        path|contains:
+            - ../
+            - /etc/passwd
+            - "' or '1'='1"
+            - union select
+            - <script
+            - /.env
+            - /.git/
+            - /wp-admin
+            - /wp-login
+            - /backup/
+    condition: selection
+
+falsepositives:
+    - Security researchers performing authorized vulnerability testing.
+
+level: high
+tags:
+    - attack.initial_access
+    - attack.t1190

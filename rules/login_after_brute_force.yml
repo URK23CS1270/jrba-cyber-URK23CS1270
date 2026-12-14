@@ -1,0 +1,26 @@
+title: Successful login after brute force
+id: c3f3c2d4-0003-4c1a-9e1b-5a1d2c3b4e03
+status: experimental
+description: Detects successful external SSH login after five or more failed attempts.
+author: Sembaruthi SOC trainee
+date: 2026-11-20
+
+logsource:
+    product: linux
+    service: sshd
+
+detection:
+    selection:
+        process: sshd
+        event: accepted
+    timeframe: 5m
+    condition: selection
+
+falsepositives:
+    - Legitimate user login after accidentally entering an incorrect password.
+
+level: critical
+tags:
+    - attack.initial_access
+    - attack.persistence
+    - attack.t1078
