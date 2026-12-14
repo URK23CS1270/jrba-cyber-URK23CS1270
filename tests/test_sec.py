@@ -47,3 +47,22 @@ def test_parse_syslog_single_digit_day():
     assert sec_utils.parse_syslog_ts(
         "Nov  8 02:10:03", 2026
     ) == datetime(2026, 11, 8, 2, 10, 3)
+    
+def test_private_ip_10_range():
+    assert sec_utils.is_private_ip("10.20.0.31") is True
+
+
+def test_private_ip_172_range():
+    assert sec_utils.is_private_ip("172.31.5.1") is True
+
+
+def test_private_ip_192_range():
+    assert sec_utils.is_private_ip("192.168.1.1") is True
+
+
+def test_public_ip():
+    assert sec_utils.is_private_ip("203.0.113.45") is False
+
+
+def test_100_range_is_not_private():
+    assert sec_utils.is_private_ip("100.64.0.1") is False

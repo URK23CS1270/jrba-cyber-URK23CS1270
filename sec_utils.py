@@ -17,10 +17,13 @@ def parse_syslog_ts(text, year):
 
 
 def is_private_ip(ip):
-    """True only for the RFC 1918 private ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16.
-    '10.20.0.31' -> True, '172.31.5.1' -> True, '100.64.0.1' -> False, '203.0.113.45' -> False."""
+    """Check whether an IP belongs to an RFC 1918 private range."""
     a, b, _, _ = (int(x) for x in ip.split("."))
-    return ip.startswith("10") or (a == 172 and 16 <= b <= 31) or (a == 192 and b == 168)
+    return (
+        a == 10
+        or (a == 172 and 16 <= b <= 31)
+        or (a == 192 and b == 168)
+    )
 
 
 def defang(text):
