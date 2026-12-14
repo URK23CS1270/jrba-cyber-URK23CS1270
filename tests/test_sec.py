@@ -1,4 +1,4 @@
-
+from datetime import datetime
 import pytest
 
 import detections
@@ -36,3 +36,14 @@ def test_lookalike_domain():
 
 
 # Add your own tests below.
+
+def test_parse_syslog_normal_date():
+    assert sec_utils.parse_syslog_ts(
+        "Nov 18 02:10:03", 2026
+    ) == datetime(2026, 11, 18, 2, 10, 3)
+
+
+def test_parse_syslog_single_digit_day():
+    assert sec_utils.parse_syslog_ts(
+        "Nov  8 02:10:03", 2026
+    ) == datetime(2026, 11, 8, 2, 10, 3)
