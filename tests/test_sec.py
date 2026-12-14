@@ -66,3 +66,18 @@ def test_public_ip():
 
 def test_100_range_is_not_private():
     assert sec_utils.is_private_ip("100.64.0.1") is False
+
+def test_entropy_repeated_characters():
+    assert sec_utils.shannon_entropy("aaaa") == 0.0
+
+
+def test_entropy_two_characters():
+    assert sec_utils.shannon_entropy("ab") == 1.0
+
+
+def test_entropy_four_unique_characters():
+    assert sec_utils.shannon_entropy("abcd") == 2.0
+
+
+def test_entropy_empty_string():
+    assert sec_utils.shannon_entropy("") == 0.0

@@ -1,16 +1,19 @@
-"""Small security helpers for Sembaruthi Pharmacy's analysis scripts. Every docstring is correct."""
+
+"""Small security helpers for Sembaruthi Pharmacy's analysis scripts."""
 import hashlib
 import math
 from datetime import datetime
 from urllib.parse import urlsplit
 
-MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
-          "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+MONTHS = {
+    "Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4,
+    "May": 5, "Jun": 6, "Jul": 7, "Aug": 8,
+    "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12
+}
 
 
 def parse_syslog_ts(text, year):
-    """'Nov 18 02:10:03' -> datetime(year, 11, 18, 2, 10, 3). Syslog pads a one-digit day with a
-    space, so 'Nov  8 02:10:03' (two spaces) is 8 November."""
+    """Parse syslog timestamps, including space-padded single-digit days."""
     mon, day, hms = text.split()
     h, m, s = (int(x) for x in hms.split(":"))
     return datetime(year, MONTHS[mon], int(day), h, m, s)
@@ -30,56 +33,61 @@ def defang(text):
     """Replace http with hxxp and every dot with [.]."""
     return text.replace("http", "hxxp").replace(".", "[.]")
 
+
 def url_domain(url):
-    """Host of a URL in lower case, without the port:
-    'http://Sembaruth1-Portal.example:8080/login.php?u=1' -> 'sembaruth1-portal.example'."""
+    """Return the lowercase hostname without its port."""
     return (urlsplit(url).hostname or "").lower()
 
 
 def shannon_entropy(s):
-    """Shannon entropy of the characters of s in bits per character, rounded to 2 decimals.
-    'aaaa' -> 0.0, 'ab' -> 1.0, 'abcd' -> 2.0. An empty string gives 0.0."""
+    """Calculate Shannon entropy in bits per character, rounded to 2 decimals."""
     if not s:
         return 0.0
+
     n = len(s)
     counts = {ch: s.count(ch) for ch in set(s)}
-    return round(-sum(c / n * math.log10(c / n) for c in counts.values()), 2) + 0.0
+
+    entropy = -sum(
+        (count / n) * math.log2(count / n)
+        for count in counts.values()
+    )
+    return round(entropy, 2)
 
 
 def levenshtein(a, b):
-    """Edit distance: the fewest single-character inserts, deletes or substitutions
-    that turn a into b.
-    'sembaruthi' vs 'sembaruthl' -> 1, 'kitten' vs 'sitting' -> 3."""
+    """Calculate the minimum single-character edit distance."""
     prev = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
         cur = [i]
         for j, cb in enumerate(b, 1):
-            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+            cur.append(min(
+                prev[j] + 1,
+                cur[j - 1] + 1,
+                prev[j - 1] + (ca != cb)
+            ))
         prev = cur
     return prev[-1]
 
 
 def sha256_hex(data):
-    """SHA-256 of bytes as 64 lower-case hex characters."""
+    """Return SHA-256 as 64 lowercase hexadecimal characters."""
     return hashlib.sha256(data).hexdigest()
 
 
 def roundup(x):
-    """CVSS v3.1 Roundup: the smallest number with 1 decimal that is >= x.
-    4.02 -> 4.1, 4.0 -> 4.0, 7.51 -> 7.6. Uses whole-number maths, so a floating-point
-    result such as 4.000000001 gives 4.0."""
-    return round(x, 1)
+    """CVSS v3.1 roundup to one decimal place."""
+    import math
+    return math.ceil(round(x * 1000000) / 100000) / 10
 
 
 def cvss_severity(score):
-    """CVSS v3.1 qualitative rating:
-    0.0 None, 0.1-3.9 Low, 4.0-6.9 Medium, 7.0-8.9 High, 9.0-10.0 Critical."""
+    """Return the CVSS v3.1 qualitative severity rating."""
     if score == 0:
         return "None"
     if score < 4.0:
         return "Low"
     if score < 7.0:
         return "Medium"
-    if score <= 9.0:
+    if score < 9.0:
         return "High"
     return "Critical"
